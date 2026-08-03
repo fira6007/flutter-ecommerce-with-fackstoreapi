@@ -13,7 +13,8 @@ class StoreScreen extends StatefulWidget {
 
 class _StoreScreenState extends State<StoreScreen> {
   final List<Map> _prods = [];
-  int _cartLen = 0;
+
+  final List<int> _cartItems = [];
 
   @override
   void initState() {
@@ -32,7 +33,24 @@ class _StoreScreenState extends State<StoreScreen> {
     return Scaffold(
       backgroundColor: Colors.orange[50],
       appBar: appBar(),
-      body: Column(children: [Text("search bar"), carouselSlider()]),
+      body: Column(
+        children: [
+          Text("search bar"),
+          if (_prods.isEmpty) ...[
+            Spacer(),
+            SizedBox(
+              width: 50,
+              height: 50,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: Colors.orange.shade500,
+              ),
+            ),
+            Spacer(),
+          ] else
+            carouselSlider(),
+        ],
+      ),
     );
   }
 
@@ -118,7 +136,16 @@ class _StoreScreenState extends State<StoreScreen> {
                       ),
                       SizedBox(width: 10),
                       InkWell(
-                        onTap: () {},
+                        onTap: () {
+                          setState(() {
+                            int id = e['id'];
+                            if (_cartItems.contains(id)) {
+                              _cartItems.remove(id);
+                            } else {
+                              _cartItems.add(id);
+                            }
+                          });
+                        },
                         child: Container(
                           padding: EdgeInsets.all(10),
                           decoration: BoxDecoration(
@@ -126,7 +153,9 @@ class _StoreScreenState extends State<StoreScreen> {
                             color: Colors.orange.shade50,
                           ),
                           child: Icon(
-                            Icons.shopping_cart_rounded,
+                            _cartItems.contains(e['id'])
+                                ? Icons.remove_shopping_cart_rounded
+                                : Icons.shopping_cart_rounded,
                             size: 20,
                             color: Colors.orange,
                           ),
@@ -144,6 +173,8 @@ class _StoreScreenState extends State<StoreScreen> {
         height: 480,
         enlargeCenterPage: true,
         enlargeFactor: 0.2,
+        autoPlay: true,
+        autoPlayAnimationDuration: Duration(seconds: 2),
       ),
     );
   }
@@ -180,7 +211,7 @@ class _StoreScreenState extends State<StoreScreen> {
                 ),
                 padding: EdgeInsets.all(4.5),
                 child: Text(
-                  "$_cartLen",
+                  "${_cartItems.length}",
                   style: TextStyle(
                     fontSize: 12,
                     color: Color(0xffc8b893),
