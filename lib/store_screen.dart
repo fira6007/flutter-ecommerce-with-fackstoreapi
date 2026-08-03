@@ -13,8 +13,9 @@ class StoreScreen extends StatefulWidget {
 
 class _StoreScreenState extends State<StoreScreen> {
   final List<Map> _prods = [];
-
   final List<int> _cartItems = [];
+  List<Map> _searchItems = [];
+  int _page = 0;
 
   @override
   void initState() {
@@ -33,9 +34,12 @@ class _StoreScreenState extends State<StoreScreen> {
     return Scaffold(
       backgroundColor: Colors.orange[50],
       appBar: appBar(),
+      bottomNavigationBar: bottomNavigationBar(),
+      resizeToAvoidBottomInset: false,
       body: Column(
         children: [
-          Text("search bar"),
+          searchBar(),
+          SizedBox(height: 15),
           if (_prods.isEmpty) ...[
             Spacer(),
             SizedBox(
@@ -48,15 +52,73 @@ class _StoreScreenState extends State<StoreScreen> {
             ),
             Spacer(),
           ] else
-            carouselSlider(),
+            _page == 0 ? carouselSlider() : listWidget(),
         ],
       ),
     );
   }
 
+  listWidget() {
+    return Text("Cart Items");
+  }
+
+  Container searchBar() {
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: 25, vertical: 0),
+      padding: EdgeInsets.symmetric(horizontal: 15, vertical: 0),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(30),
+        border: Border.all(color: Colors.grey.shade300),
+      ),
+      child: TextField(
+        onChanged: (v) {
+          setState(() {
+            _searchItems = _prods
+                .where(
+                  (prod) =>
+                      (prod['title']).toLowerCase().contains(v.toLowerCase()),
+                )
+                .toList();
+          });
+        },
+        decoration: InputDecoration(
+          icon: Icon(Icons.search),
+          hintText: "Search for products",
+          border: InputBorder.none,
+          hintStyle: TextStyle(color: Colors.grey, fontSize: 13),
+        ),
+      ),
+    );
+  }
+
+  BottomNavigationBar bottomNavigationBar() {
+    return BottomNavigationBar(
+      showSelectedLabels: false,
+      showUnselectedLabels: false,
+      selectedItemColor: Colors.orange,
+      unselectedItemColor: Colors.grey,
+      onTap: (v) {
+        setState(() {
+          _page = v;
+        });
+      },
+      items: [
+        BottomNavigationBarItem(icon: Icon(Icons.home), label: "Home"),
+        BottomNavigationBarItem(icon: Icon(Icons.list), label: "Cart"),
+      ],
+    );
+  }
+
   CarouselSlider carouselSlider() {
+    var items = _prods;
+    if (_searchItems.isNotEmpty) {
+      items = _searchItems;
+    } else {
+      items = _prods;
+    }
     return CarouselSlider(
-      items: _prods.map((e) {
+      items: items.map((e) {
         return Padding(
           padding: const EdgeInsets.all(10.0),
           child: Container(
